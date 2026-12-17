@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050614" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>AI TETRIS 3D — Infinity Bot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Zero-build Three.js ES Module Import Map (works out of the box in XAMPP / Live Server) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage" class="stage">
+    <!-- Three.js 3D WebGL Viewport -->
+    <div id="canvas-wrap" class="canvas-wrap"></div>
+
+    <!-- Top Live HUD -->
+    <header class="hud-top">
+      <div class="brand-row">
+        <div class="brand-title">AI <span>TETRIS</span></div>
+        <div class="pills">
+          <span id="badge-mode" class="pill pill-live"><span class="dot"></span>BOT ∞</span>
+          <span id="badge-theme" class="pill pill-theme">CYBER NEON</span>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card stat-main">
+          <div class="stat-label">SCORE</div>
+          <div id="val-score" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LINES</div>
+          <div id="val-lines" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LVL</div>
+          <div id="val-level" class="stat-value">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">BEST</div>
+          <div id="val-best" class="stat-value">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Center Callout (TETRIS / COMBO / LEVEL UP) -->
+    <div id="callout" class="callout" aria-live="polite">
+      <div id="callout-title" class="callout-title">TETRIS!</div>
+      <div id="callout-sub" class="callout-sub">+800 PTS</div>
+    </div>
+
+    <!-- Infinity Auto-Restart Overlay -->
+    <div id="reboot-overlay" class="reboot-overlay hidden">
+      <div class="reboot-card">
+        <div class="reboot-kicker">INFINITY MODE</div>
+        <div class="reboot-title">ROUND COMPLETE</div>
+        <div id="reboot-summary" class="reboot-summary">SCORE 0 • 0 LINES</div>
+        <div id="reboot-timer" class="reboot-timer">REBOOTING IN 3...</div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="reboot-overlay hidden">
+      <div class="reboot-card">
+        <div class="reboot-kicker">AI TETRIS 3D</div>
+        <div class="reboot-title">PAUSED</div>
+        <div class="reboot-summary">Press P or click Resume to continue</div>
+        <button id="btn-resume" class="ctrl-btn active resume-btn">RESUME</button>
+      </div>
+    </div>
+
+    <!-- Minimal Bottom Pill Dock (Auto-hidden in OBS Clean Mode) -->
+    <footer id="control-dock" class="control-dock">
+      <div class="pill-dock">
+        <button id="btn-pause" class="icon-btn" title="Pause / Resume (P)" aria-label="Pause">
+          <svg id="icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+            <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+          </svg>
+        </button>
+        <div class="dock-sep"></div>
+        <button id="btn-audio" class="icon-btn" title="Mute / Unmute SFX (M)" aria-label="Audio">
+          <svg id="icon-audio" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"></polygon>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+          </svg>
+        </button>
+        <div class="dock-sep"></div>
+        <button id="btn-fullscreen" class="icon-btn" title="Fullscreen (F)" aria-label="Fullscreen">
+          <svg id="icon-fullscreen" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+        <div class="dock-sep"></div>
+        <button id="btn-menu" class="icon-btn" title="Settings & OBS Controls" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Compact Popover Menu -->
+      <div id="settings-popover" class="settings-popover hidden">
+        <div class="pop-row">
+          <span class="pop-label">Mode</span>
+          <button id="btn-mode" class="pop-val active">BOT ∞</button>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">Speed</span>
+          <button id="btn-speed" class="pop-val">NORMAL</button>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">Theme</span>
+          <button id="btn-theme" class="pop-val">NEXT ▸</button>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">Gift Test</span>
+          <button id="btn-garbage" class="pop-val">+1 LINE</button>
+        </div>
+        <div class="pop-divider"></div>
+        <button id="btn-obs" class="pop-obs-btn">ENTER OBS CLEAN MODE</button>
+      </div>
+    </footer>
+
+    <!-- Floating Exit OBS Button (only shown when OBS mode is toggled manually, not ?obs=1) -->
+    <button id="btn-exit-obs" class="exit-obs-btn" title="Exit OBS Clean Mode (Esc / H)">EXIT OBS</button>
+
+    <!-- Subtle hint when OBS clean mode is toggled manually -->
+    <div id="obs-toast" class="obs-toast">OBS Clean Mode — Press ESC / H, double-click, or click EXIT OBS</div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+:root {
+  --accent: #00f2ff;
+  --secondary: #ff00e5;
+  --bg-top: #050614;
+  --bg-bottom: #12082b;
+  --glass: rgba(8, 12, 28, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  background: #03040a;
+  color: #f4f7ff;
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 9:16 Vertical Stage (1080x1920 TikTok Live & OBS Browser Source ready) */
+.stage {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  aspect-ratio: 9 / 16;
+  max-width: 100vw;
+  overflow: hidden;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 30%, var(--bg-bottom), var(--bg-top) 75%);
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+  transition: background 1.2s ease;
+}
+
+/* On vertical monitors / Android phones / OBS 1080x1920, fill cleanly */
+@media (max-aspect-ratio: 9/16) {
+  .stage {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    aspect-ratio: auto;
+  }
+}
+
+/* When Fullscreen is active on desktop or landscape, expand stage to full viewport */
+:fullscreen .stage,
+:-webkit-full-screen .stage {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  aspect-ratio: auto;
+}
+
+.canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Top HUD — Compact & Clear Above 3D Board */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 10px 12px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.brand-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(13px, 1.9vh, 20px);
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  text-shadow: 0 0 14px var(--accent);
+}
+
+.brand-title span {
+  color: var(--accent);
+}
+
+.pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pill {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(8px, 1vh, 10px);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pill-live {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.pill-live .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulseDot 1.2s infinite ease-in-out;
+}
+
+.pill-theme {
+  color: #e2e8f0;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr 0.75fr 1.2fr;
+  gap: 5px;
+}
+
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 9px;
+  padding: 4px 7px;
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stat-main {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.stat-label {
+  font-size: clamp(7px, 0.85vh, 9px);
+  letter-spacing: 0.12em;
+  color: rgba(226, 232, 240, 0.72);
+  font-weight: 700;
+}
+
+.stat-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(12px, 1.65vh, 17px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  margin-top: 1px;
+}
+
+.stat-main .stat-value {
+  color: var(--accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Horizontal Preview Bar (HOLD | ROUND/TETRIS | NEXT) — Cleanly above the 3D Board */
+.preview-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.preview-box {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 9px;
+  padding: 4px 8px;
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+}
+
+.preview-box canvas {
+  display: block;
+  height: 34px;
+  width: auto;
+}
+
+.preview-meta {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 9px;
+  padding: 4px 10px;
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 8px;
+  height: 44px;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.meta-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mini-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(7px, 0.85vh, 9px);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(226, 232, 240, 0.72);
+}
+
+.mini-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(11px, 1.45vh, 14px);
+  font-weight: 800;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+/* Center Callout Banner */
+.callout {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.7);
+  z-index: 15;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+.callout.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.callout-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(28px, 4.6vh, 48px);
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow:
+    0 0 12px var(--accent),
+    0 0 32px var(--secondary),
+    0 4px 16px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+.callout-sub {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(12px, 1.7vh, 18px);
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  margin-top: 2px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* Infinity Reboot Overlay */
+.reboot-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 6, 18, 0.65);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
+
+.reboot-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reboot-card {
+  text-align: center;
+  padding: 24px 28px;
+  border-radius: 18px;
+  background: rgba(10, 14, 34, 0.88);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.reboot-kicker {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.reboot-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.reboot-summary {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 14px;
+}
+
+.reboot-timer {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--secondary);
+}
+
+/* Minimal Bottom Pill Dock */
+.control-dock {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.stage.obs-clean .control-dock {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+}
+
+.pill-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(8, 12, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.icon-btn {
+  width: 34px;
+  height: 30px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(226, 232, 240, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.icon-btn.active {
+  color: var(--accent);
+}
+
+.icon-btn.muted {
+  color: rgba(226, 232, 240, 0.38);
+}
+
+.dock-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 2px;
+}
+
+/* Compact Settings Popover */
+.settings-popover {
+  position: absolute;
+  bottom: 48px;
+  width: 210px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(8, 12, 28, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.settings-popover.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+.pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pop-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.72);
+  letter-spacing: 0.04em;
+}
+
+.pop-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pop-val:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pop-val.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pop-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 2px 0;
+}
+
+.pop-obs-btn {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pop-obs-btn:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ctrl-btn {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: rgba(8, 12, 28, 0.8);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 9px 22px;
+  cursor: pointer;
+}
+
+.resume-btn {
+  padding: 10px 26px;
+  font-size: 12px;
+}
+
+/* Floating Exit OBS pill (visible in manual OBS mode, hidden in ?obs=1 URL mode) */
+.exit-obs-btn {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  z-index: 26;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: rgba(8, 12, 28, 0.78);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 7px 13px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.2s ease;
+}
+
+.stage.obs-clean:not(.obs-url-locked) .exit-obs-btn {
+  opacity: 0.32;
+  pointer-events: auto;
+}
+
+.stage.obs-clean:not(.obs-url-locked) .exit-obs-btn:hover {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.ctrl-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.ctrl-accent {
+  border-color: color-mix(in srgb, var(--secondary) 60%, transparent);
+  color: #ffb3f0;
+}
+
+.obs-toast {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(8, 12, 28, 0.85);
+  border: 1px solid var(--accent);
+  color: #e2e8f0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.obs-toast.show {
+  opacity: 1;
+}
